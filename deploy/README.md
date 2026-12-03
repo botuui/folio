@@ -22,6 +22,12 @@ FOLIO_BACKEND_IMAGE=ghcr.io/botuui/folio-api:v0.1.0-release
 FOLIO_WEB_IMAGE=ghcr.io/botuui/folio-web:v0.1.0-release
 ```
 
+有些时候你可以从腾讯云获取镜像
+```dotenv
+FOLIO_BACKEND_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-api:v0.1.0-release
+FOLIO_WEB_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-web:v0.1.0-releas
+```
+
 ## 2. 拉取镜像并启动
 
 ```bash
