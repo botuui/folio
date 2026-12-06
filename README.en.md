@@ -3,7 +3,7 @@
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 <p align="center">
   <a href="https://arxiv.org/abs/2610.22588"><img src="https://img.shields.io/badge/paper-arXiv%3A2610.22588-b31b1b" alt="SAG2 paper"></a>
-  <img src="https://img.shields.io/badge/version-v0.1.0-087f8c" alt="Version v0.1.0">
+  <img src="https://img.shields.io/badge/version-v0.1.1-087f8c" alt="Version v0.1.1">
   <img src="https://img.shields.io/badge/deployment-self--hosted-286782" alt="Self-hosted">
 </p>
 <p align="center"><strong>Build without vectors · Find answers across documents · Share one document at a time</strong></p>
@@ -34,6 +34,13 @@ The self-hosted Markdown editor supports automatic saving, images, tables, and s
 
 ![Markdown editor](user-manual/pics/13-编辑器.png)
 
+## 📦 Releases
+### v0.1.1
+1. **Editor improvements.** Add drawing boards, LaTeX formulas, mind maps, flowcharts, and more. Right-click to edit blocks, drag to resize them, and export to Markdown.
+2. Preview PPT and PPTX files with continuous scrolling and page jumps.
+3. **Upload improvements.** Drag in files or folders and keep the original folder structure. Administrators can set each user's maximum file size in **Quota management**.
+4. Add models from providers including Anthropic Messages, the native Google Gemini API, xAI Grok, and Xiaomi MiMo. [Upgrade from v0.1.0](deploy/README.en.md#upgrade)
+
 ## 🚀 Quick start
 
 ### 1. Sign in
@@ -55,10 +62,10 @@ Use the sidebar to open conversations, knowledge bases, and shared resources. Th
 ### 3. Create a knowledge base and add documents
 
 1. Open **Knowledge base** and select **New knowledge base**.
-2. Open it and use **Add document** to upload files or folders.
+2. Open it and select **Add document → Upload documents**, then drag in or select files or folders. Choose **New document** to start writing.
 3. Check **Parsing progress** and review the content after parsing succeeds.
 
-Scanned documents and images require a configured parsing engine.
+Scanned documents and images require a configured parsing engine. The effective per-file limit is set in quota management.
 
 ![Knowledge base home](user-manual/pics/03-知识库首页.png)
 

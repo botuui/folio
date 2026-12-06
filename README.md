@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2610.22588"><img src="https://img.shields.io/badge/paper-arXiv%3A2610.22588-b31b1b" alt="SAG2 论文"></a>
-  <img src="https://img.shields.io/badge/version-v0.1.0-087f8c" alt="版本 v0.1.0">
+  <img src="https://img.shields.io/badge/version-v0.1.1-087f8c" alt="版本 v0.1.1">
   <img src="https://img.shields.io/badge/deployment-self--hosted-286782" alt="支持自托管">
 </p>
 
@@ -47,6 +47,13 @@ SAG2的索引提速约 7,000 倍，三项多跳检索评测达到新 SOTA。
 
 ![Folio 在线 Markdown 编辑器展示大纲、插图和表格工具，以及发布新版入口](user-manual/pics/13-编辑器.png)
 
+## 📦 版本
+### v0.1.1 
+1. **编辑器功能增强**：新增画板、LaTeX、思维导图、流程图等内容块，支持右键编辑、拖拽调整和导出 Markdown。
+2. 支持PPT／PPTX 原件支持连续预览和页码跳转。
+3. **上传文档优化**：支持拖放文件和文件夹上传、保留子目录。管理员可在「限额管理」设置各用户的允许文件上传大小。
+4. LLM模型新增支持添加Anthropic Messages、Google Gemini 原生接口、xAI Grok 和小米 MiMo等供应商。[从 v0.1.0 升级](deploy/README.md#从-v010-升级)
+
 ## 🚀 快速开始
 ### 1. 登录工作区
 
@@ -67,10 +74,10 @@ SAG2的索引提速约 7,000 倍，三项多跳检索评测达到新 SOTA。
 ### 3. 创建知识库并添加资料
 
 1. 进入「知识库」，点击「新建知识库」。
-2. 打开知识库，点击「添加文档」上传文件或文件夹。
+2. 打开知识库，点击「添加文档 → 上传文档」，拖入或选择文件或文件夹。若要直接写作，选择「新建文档」。
 3. 在「解析进度」查看状态，解析成功后检查内容。
 
-支持扫描件和图片，但需要配置解析引擎。
+扫描件和图片需要配置解析引擎。单文件大小以「限额管理」中的有效上限为准。
 
 ![知识库首页](user-manual/pics/03-知识库首页.png)
 

@@ -1,41 +1,38 @@
-# Folio 自托管部署
+# Folio v0.1.1 自托管部署
 
-**简体中文** · [English](README.en.md) · [首页](../README.md) · [功能模块](../user-manual/功能模块.md)
+**简体中文** · [English](README.en.md)
 
-从本目录运行部署命令。配置文件见 [Compose](compose.yaml)、[环境变量模板](.env.example)和 [Nginx 网关](gateway/nginx.conf)。
+部署文件包括 [Compose](compose.yaml)、[环境变量模板](.env.example)和 [Nginx 网关](gateway/nginx.conf)。Folio 的运行任务从此版本起由 API 进程处理，文档解析和索引仍由独立的文档 Worker 处理。
 
-## 1. 配置部署环境
+## 首次部署
 
-在安装了 Docker 和 Docker Compose 的服务器上，复制整个 `deploy` 目录
-
-在部署目录执行以下命令创建本地配置。已有部署继续使用原来的 `.env`。
+在安装了 Docker 和 Docker Compose 的 Linux 服务器上复制整个 `deploy` 目录，从它的上一级目录执行：
 
 ```bash
-cd deploy/
-cp .env.example .env
+cd deploy
+cp -n .env.example .env
 ```
 
-编辑 `.env`，替换后端镜像地址并添加 Web 镜像地址。填写已发布的镜像地址。
-
-```dotenv
-FOLIO_BACKEND_IMAGE=ghcr.io/botuui/folio-api:v0.1.0-release
-FOLIO_WEB_IMAGE=ghcr.io/botuui/folio-web:v0.1.0-release
-```
-
-有些时候你可以从腾讯云获取镜像
-```dotenv
-FOLIO_BACKEND_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-api:v0.1.0-release
-FOLIO_WEB_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-web:v0.1.0-releas
-```
-
-## 2. 拉取镜像并启动
+模板默认指向 GHCR。发布方确认腾讯云已有同版本镜像后，也可以在 `.env` 中把后端和 Web 镜像地址一起换成模板中注释的腾讯云地址。
 
 ```bash
 docker compose config --quiet &&
 docker compose pull &&
-docker compose up -d &&
+docker compose up -d --no-build &&
 docker compose ps
 ```
 
-在浏览器打开 `http://服务器地址:8088/`。如果修改了 `FOLIO_HTTP_PORT`，请使用实际端口。
+打开 `http://服务器地址:8088/` 初始化工作区。若已修改 `FOLIO_HTTP_PORT`，使用实际端口。
 
+## 升级
+
+备份原部署目录的 `.env` 和数据卷。把新版 `compose.yaml` 和 `gateway/nginx.conf` 更新到同一部署目录，继续使用原 Compose 项目名和 `volumes/`，保留数据库、MinIO 凭据及 `SYSTEM_AES_KEY`。在原有 `.env` 中把两张 Folio 镜像都更新到 `v0.1.1-release`，然后在原部署目录执行：
+
+```bash
+docker compose config --quiet &&
+docker compose pull &&
+docker compose up -d --no-build --remove-orphans &&
+docker compose exec -T gateway nginx -t &&
+docker compose exec -T gateway nginx -s reload &&
+docker compose ps
+```

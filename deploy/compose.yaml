@@ -45,6 +45,7 @@ x-app-env: &app-env
   RUN_CONCURRENCY: "${RUN_CONCURRENCY:-3}"
   IMPORT_CONCURRENCY: "${IMPORT_CONCURRENCY:-2}"
   IMPORT_BATCH_LIMIT: "${IMPORT_BATCH_LIMIT:-10}"
+  FOLIO_MAX_UPLOAD_FILE_MB: "${FOLIO_MAX_UPLOAD_FILE_MB:-128}"
   INDEX_CONCURRENCY: "${INDEX_CONCURRENCY:-2}"
   VISION_CONCURRENCY: "${VISION_CONCURRENCY:-1}"
   VISION_ENDPOINT_CONCURRENCY: "${VISION_ENDPOINT_CONCURRENCY:-1}"
@@ -64,6 +65,27 @@ services:
       POSTGRES_DB: ${DB_NAME:-folio}
       POSTGRES_USER: ${DB_USER:-folio}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-${POSTGRES_PASSWORD:?set DB_PASSWORD in .env}}
+      POSTGRES_MAX_CONNECTIONS: "${POSTGRES_MAX_CONNECTIONS:-}"
+      POSTGRES_SHARED_BUFFERS: "${POSTGRES_SHARED_BUFFERS:-}"
+      POSTGRES_WORK_MEM: "${POSTGRES_WORK_MEM:-}"
+      POSTGRES_MAINTENANCE_WORK_MEM: "${POSTGRES_MAINTENANCE_WORK_MEM:-}"
+      POSTGRES_EFFECTIVE_CACHE_SIZE: "${POSTGRES_EFFECTIVE_CACHE_SIZE:-}"
+    command:
+      - sh
+      - -c
+      - |
+        set -- postgres
+        for setting in \
+          "max_connections=$$POSTGRES_MAX_CONNECTIONS" \
+          "shared_buffers=$$POSTGRES_SHARED_BUFFERS" \
+          "work_mem=$$POSTGRES_WORK_MEM" \
+          "maintenance_work_mem=$$POSTGRES_MAINTENANCE_WORK_MEM" \
+          "effective_cache_size=$$POSTGRES_EFFECTIVE_CACHE_SIZE"; do
+          if [ -n "$${setting#*=}" ]; then
+            set -- "$$@" -c "$$setting"
+          fi
+        done
+        exec docker-entrypoint.sh "$$@"
     volumes:
       - ./volumes/postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -90,6 +112,7 @@ services:
     environment:
       <<: *app-env
       HTTP_ADDR: 0.0.0.0:8080
+      FOLIO_RUN_WORKER_IN_API: "true"
       FOLIO_INITIAL_PASSWORD: ${FOLIO_INITIAL_PASSWORD:-}
       COOKIE_SECURE: "false"
       TRUST_GATEWAY_IP: "true"
@@ -98,6 +121,7 @@ services:
         condition: service_healthy
       minio:
         condition: service_started
+    stop_grace_period: 20s
     restart: unless-stopped
 
   document-worker:
@@ -114,18 +138,6 @@ services:
         condition: service_started
       redis:
         condition: service_started
-    init: true
-    restart: unless-stopped
-
-  run-worker:
-    image: *backend-image
-    entrypoint: ["/usr/local/bin/folio-worker"]
-    environment:
-      <<: *app-env
-      WORKER_MODE: runs
-    depends_on:
-      postgres:
-        condition: service_healthy
     init: true
     restart: unless-stopped
 
@@ -146,4 +158,3 @@ services:
       - "${FOLIO_HTTP_PORT:-8088}:8080"
     depends_on: [api, web]
     restart: unless-stopped
-
