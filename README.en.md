@@ -3,7 +3,7 @@
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
 <p align="center">
   <a href="https://arxiv.org/abs/2610.22588"><img src="https://img.shields.io/badge/paper-arXiv%3A2610.22588-b31b1b" alt="SAG2 paper"></a>
-  <img src="https://img.shields.io/badge/version-v0.1.1-087f8c" alt="Version v0.1.1">
+  <img src="https://img.shields.io/badge/version-v0.2.0-087f8c" alt="Version v0.2.0">
   <img src="https://img.shields.io/badge/deployment-self--hosted-286782" alt="Self-hosted">
 </p>
 <p align="center"><strong>Build without vectors · Find answers across documents · Share one document at a time</strong></p>
@@ -34,18 +34,25 @@ The self-hosted Markdown editor supports automatic saving, images, tables, and s
 
 ![Markdown editor](user-manual/pics/13-编辑器.png)
 
-## 📦 Releases
-### v0.1.1
-1. **Editor improvements.** Add drawing boards, LaTeX formulas, mind maps, flowcharts, and more. Right-click to edit blocks, drag to resize them, and export to Markdown.
-2. Preview PPT and PPTX files with continuous scrolling and page jumps.
-3. **Upload improvements.** Drag in files or folders and keep the original folder structure. Administrators can set each user's maximum file size in **Quota management**.
-4. Add models from providers including Anthropic Messages, the native Google Gemini API, xAI Grok, and Xiaomi MiMo. [Upgrade from v0.1.0](deploy/README.en.md#upgrade)
+## 📦 What's new in v0.2.0
+
+### 1. Personal models and tools
+
+Members can configure their own model services, conversation settings, parsing engines, and MCP endpoints. Administrators can configure shared workspace resources and grant access to individual members. System One supports multiple connections and lets you choose a default.
+
+### 2. Side-by-side image and OCR preview
+
+Compare the original image with its recognized text. Zoom the image, resize the panes, render the text as Markdown, or copy it.
+
+### 3. More deployment options
+
+Use ParadeDB for both the database and search, or pair PostgreSQL or MySQL with Elasticsearch. Store files locally, in MinIO, or in S3.
 
 ## 🚀 Quick start
 
 ### 1. Sign in
 
-On first launch of an empty workspace, enter workspace and administrator details, then select **Create workspace**.
+On first launch of an empty workspace, enter workspace and administrator details, then select **Create workspace**. You can show or hide the passwords as needed.
 
 ![Initialize workspace](user-manual/pics/24-首次初始化.png)
 
@@ -83,7 +90,7 @@ In **Conversation → Search**, enter keywords or a question, choose the scope a
 
 ### 5. Ask questions
 
-In **Conversation → Q&A**, choose a scope and model, then submit a question. Select a citation to view its source.
+In **Conversation → Q&A**, choose a scope and model, then ask a question and follow up as needed. Expand the retrieval details to see follow-up searches and new evidence. Select a citation to check the source.
 
 ![Answer and citations](user-manual/pics/23-问答图片与引用.png)
 
@@ -101,14 +108,29 @@ Share a knowledge base in **Knowledge base settings** or an individual document 
 
 ## 🐳 Self-host
 
-On a Linux server, enter the `deploy` directory, copy the configuration, set the published backend and web image addresses, and start the services. See the [deployment guide](deploy/README.en.md).
+### Deployment requirements
+
+- Operating system: Linux
+- Docker Engine >= 24.0 (recommended)
+- Docker Compose >= 2.20
+- Recommended for the default setup: CPU >= 2 vCPU, memory >= 4 GiB, available SSD space >= 20 GiB
+
+For other setups, see [server sizing for bundled services](deploy/README.en.md#server-sizing-for-bundled-services).
+
+### 1. First-time deployment
+
+The release runs on Linux using prebuilt images. It defaults to ParadeDB and local file storage. Follow the deployment guide to prepare `.env`, set the initial credentials, and create the local storage directory before starting the services. [Deployment guide](deploy/README.en.md)
 
 ```bash
 cd deploy
-cp .env.example .env
-# Edit .env and set FOLIO_BACKEND_IMAGE and FOLIO_WEB_IMAGE
-docker compose up -d
+docker compose -f compose.yaml config --quiet &&
+docker compose -f compose.yaml pull &&
+docker compose -f compose.yaml up -d --no-build
 ```
+
+### 2. Upgrade from v0.1.1
+
+The new version changes how search indexes are built. The upgrade preserves existing data, but all files need to be parsed again. [Upgrade guide](deploy/README.en.md#upgrade-from-v011)
 
 ## 🤝 Contributions and feedback
 

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2610.22588"><img src="https://img.shields.io/badge/paper-arXiv%3A2610.22588-b31b1b" alt="SAG2 论文"></a>
-  <img src="https://img.shields.io/badge/version-v0.1.1-087f8c" alt="版本 v0.1.1">
+  <img src="https://img.shields.io/badge/version-v0.2.0-087f8c" alt="版本 v0.2.0">
   <img src="https://img.shields.io/badge/deployment-self--hosted-286782" alt="支持自托管">
 </p>
 
@@ -39,7 +39,7 @@ SAG2的索引提速约 7,000 倍，三项多跳检索评测达到新 SOTA。
 
 一份方案可以单独授权给项目成员，也可以经审核共享到另一个知识库。团队不用为了分享一篇文档拆分整库，检索、问答和引用都遵循文档访问权限。
 
-![Folio 问答展示原文配图，右侧可查看引用并打开发布版](user-manual/pics/08-共享授权-文档分享到用户.png)
+![把单篇文档授权给指定成员](user-manual/pics/08-共享授权-文档分享到用户.png)
 
 ### ✍️ 打开浏览器，随手写进团队知识库
 
@@ -47,17 +47,22 @@ SAG2的索引提速约 7,000 倍，三项多跳检索评测达到新 SOTA。
 
 ![Folio 在线 Markdown 编辑器展示大纲、插图和表格工具，以及发布新版入口](user-manual/pics/13-编辑器.png)
 
-## 📦 版本
-### v0.1.1 
-1. **编辑器功能增强**：新增画板、LaTeX、思维导图、流程图等内容块，支持右键编辑、拖拽调整和导出 Markdown。
-2. 支持PPT／PPTX 原件支持连续预览和页码跳转。
-3. **上传文档优化**：支持拖放文件和文件夹上传、保留子目录。管理员可在「限额管理」设置各用户的允许文件上传大小。
-4. LLM模型新增支持添加Anthropic Messages、Google Gemini 原生接口、xAI Grok 和小米 MiMo等供应商。[从 v0.1.0 升级](deploy/README.md#从-v010-升级)
+## 📦 v0.2.0 版本变化 
+
+### 1.成员能配自己的模型和工具 
+个人可配置模型服务、对话参数、解析引擎和 MCP；管理员仍可为工作区配置共享资源并按成员授权。System One 支持配置多个连接并选择默认项。
+
+### 2.图片识别结果对照着看
+原图和识别文字并排显示，支持缩放、调整分栏、渲染 Markdown 和复制文字。
+
+### 3.部署组合更灵活
+支持 ParadeDB 同库检索，也可用 PostgreSQL 或 MySQL 搭配 Elasticsearch。文件可存在本地、MinIO 或 S3。
+
 
 ## 🚀 快速开始
 ### 1. 登录工作区
 
-首次启动空工作区时，填写工作区和管理员信息，点击「创建工作区」。
+首次启动空工作区时，填写工作区和管理员信息，点击「创建工作区」。密码可按需显示或隐藏。
 
 ![首次初始化工作区和管理员](user-manual/pics/24-首次初始化.png)
 
@@ -95,7 +100,7 @@ SAG2的索引提速约 7,000 倍，三项多跳检索评测达到新 SOTA。
 
 ### 5. 基于资料提问
 
-在「对话 → 问答」选择资料范围和模型，输入问题并发送。点击回答中的引用可查看来源。
+在「对话 → 问答」选择资料范围和模型，输入问题后可以接着追问。展开检索过程可查看补查查询和新增证据，点击回答中的引用可核对原文。
 
 ![回答中显示图片和引用](user-manual/pics/23-问答图片与引用.png)
 
@@ -113,14 +118,28 @@ SAG2的索引提速约 7,000 倍，三项多跳检索评测达到新 SOTA。
 
 ## 🐳 自托管
 
-在 Linux 服务器准备好发行版文件，进入 `deploy` 目录，复制配置并填写已发布的后端和 Web 镜像地址，然后启动服务。具体配置与更新步骤见[部署说明](deploy/README.md)。
+### 部署要求
+
+- 操作系统：Linux
+- Docker Engine >= 24.0（建议）
+- Docker Compose >= 2.20
+- 默认组合建议配置：CPU >= 2 vCPU，内存 >= 4 GiB，可用 SSD 空间 >= 20 GiB
+
+其他部署组合见[内置服务的服务器配置](deploy/README.md#内置服务的服务器配置)。
+
+### 1. 首次部署
+发行版可用预构建镜像在 Linux 上运行，默认使用 ParadeDB 和本地文件存储。按部署说明准备 `.env`、设置初始凭据，并初始化本地文件目录，再启动服务。[部署说明](deploy/README.md)
 
 ```bash
 cd deploy
-cp .env.example .env
-# 编辑 .env，填写 FOLIO_BACKEND_IMAGE 和 FOLIO_WEB_IMAGE
-docker compose up -d
+docker compose -f compose.yaml config --quiet &&
+docker compose -f compose.yaml pull &&
+docker compose -f compose.yaml up -d --no-build
 ```
+
+### 2. 从V0.1.1升级
+新版本更新了索引方式，升级时可以保证数据不丢失，但是所有文件需要重新解析。
+[升级说明](deploy/README.md#从-v011-升级)
 
 ## 🤝 贡献与反馈
 
