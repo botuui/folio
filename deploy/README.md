@@ -1,8 +1,8 @@
-# 自托管拾笺 Folio v0.2.0
+# 自托管拾笺 Folio v0.2.1
 
-**简体中文** · [English](README.en.md)
+**简体中文** · [English](README.en.md) · [首页](../README.md) · [从 v0.2.0 升级](#从-v020-升级)
 
-部署包包含 [Compose 配置](compose.yaml)、[环境变量模板](.env.example)和 [Nginx 网关配置](gateway/nginx.conf)。使用预构建的 API 和 Web 镜像即可部署。API 处理问答和深入检索，文档 Worker 使用同一后端镜像处理导入、解析和索引。
+仅在 Windows 上使用本地知识库时，安装桌面端即可。需要团队共享、云端检索或浏览器授权时，按下面的步骤部署 Folio 服务。
 
 ## 部署要求
 
@@ -12,49 +12,80 @@
 
 ## 首次部署
 
-将整个 `deploy` 目录复制到 Linux 服务器，执行：
+### 1. 准备配置
+
+将整个 `deploy` 目录复制到服务器，包括 [Compose 配置](compose.yaml)、[环境变量模板](.env.example)和 [Nginx 网关配置](gateway/nginx.conf)。在其上级目录执行：
 
 ```bash
 cd deploy
-cp .env.example .env
+test -e .env || install -m 600 .env.example .env
 ```
 
-编辑 `.env`，将两个 `FOLIO_*_IMAGE` 改成对应的地址和标签。
+编辑 `.env`，将 `PG_PASSWORD` 和 `FOLIO_INITIAL_PASSWORD` 分别改为独立密码。成员初始密码至少 12 个字符，最多 72 个 UTF-8 字节。首次部署用 `openssl rand -hex 16` 生成 `SYSTEM_AES_KEY`，妥善保存，升级时沿用。
+
+### 2. 选择镜像
+
+API 和文档 Worker 共用后端镜像。默认使用 GHCR。
+
 ```dotenv
-FOLIO_BACKEND_IMAGE=ghcr.io/botuui/folio-api:v0.2.0-release
-FOLIO_WEB_IMAGE=ghcr.io/botuui/folio-web:v0.2.0-release
+FOLIO_BACKEND_IMAGE=ghcr.io/botuui/folio-api:v0.2.1-release
+FOLIO_WEB_IMAGE=ghcr.io/botuui/folio-web:v0.2.1-release
 ```
 
-有些网络环境可以从腾讯云获取镜像
+使用腾讯云时，将两行一起替换为：
+
 ```dotenv
-FOLIO_BACKEND_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-api:v0.2.0-release
-FOLIO_WEB_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-web:v0.2.0-release
+FOLIO_BACKEND_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-api:v0.2.1-release
+FOLIO_WEB_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-web:v0.2.1-release
 ```
 
-默认组合为 ParadeDB 同库检索和本地文件存储。以该组合首次部署时执行：
+### 3. 启动服务
+
+默认组合为 ParadeDB 同库检索和本地存储。如需其他组合，先完成[数据库、检索和文件存储](#数据库检索和文件存储)中的配置。
+
+使用本地存储时，先创建 API 和文档 Worker 共用的文件目录。
 
 ```bash
-sudo install -d -m 0750 -o 1000 -g 1000 ./volumes/local-file-system 
-docker compose up -d
+sudo install -d -m 0750 -o 1000 -g 1000 ./volumes/local-file-system
 ```
 
-如果使用 `elasticsearch` 搜索引擎，还需额外首执行：
+在 `deploy` 目录拉取预构建镜像并启动：
+
 ```bash
-sudo install -d -m 0750 -o 1000 -g 0 ./volumes/elasticsearch-data
+docker compose -f compose.yaml config --quiet &&
+docker compose -f compose.yaml pull &&
+docker compose -f compose.yaml up -d --no-build &&
+docker compose -f compose.yaml ps
 ```
 
+打开 `http://<服务器地址>:8088/`，创建工作区和首个系统管理员。若修改了 `FOLIO_HTTP_PORT`，使用实际端口。
 
-打开 `http://<服务器地址>:8088/`，初始化工作区及管理员。若修改了 `FOLIO_HTTP_PORT`，使用实际端口。
+## 连接 Windows 桌面端
+
+1. 在桌面端欢迎页填写 Folio Web 根地址（如 `https://folio.example.com`）和设备名称。已免登录进入的用户可从左下角头像选择「登录 Folio」。
+2. 点击「在浏览器中登录」，在同一台电脑上核对工作区和账号，点击「授权并返回桌面端」。
+3. 回到桌面端，打开「资料」确认能看到有权访问的云端知识库。可同时选中本地库和云端库进行检索。
+
+地址只填 Web 根地址，省略 `/api/v1` 和 `/desktop/connect`。授权回调使用电脑上的 `127.0.0.1` 临时端口，服务器无需额外开放端口。若另有反向代理，请保留授权请求头，并及时转发 `/api/v1/desktop/answer` 和 `/api/v1/runs/{id}/events` 的流式响应。
 
 ## 数据库、检索和文件存储
 
-三种部署组合共用同一份 Compose。下表使用内置服务。
+三种组合共用一份 Compose。使用内置服务时，在 `.env` 中选择一行配置。
 
 | 组合 | `DB_TYPE` | `DB_IMAGE` | `SEARCH_BACKEND` | `COMPOSE_PROFILES` |
 | --- | --- | --- | --- | --- |
 | ParadeDB | `paradedb` | `paradedb/paradedb:v0.25.11-pg17` | `postgres` | `paradedb` |
 | PostgreSQL (15 - 17) 与 Elasticsearch | `postgres` | `postgres:16.8-alpine` | `elasticsearch` | `postgres,elasticsearch` |
 | MySQL 8.0.16+ 与 Elasticsearch | `mysql` | `mysql:8.4.2` | `elasticsearch` | `mysql,elasticsearch` |
+
+- **内置 MySQL**　启用模板中的 `MYSQL_*` 参数，为 `MYSQL_PASSWORD` 和 `MYSQL_ROOT_PASSWORD` 分别设置密码。
+- **文件存储**　默认 `FOLIO_STORAGE_BACKEND=local`。使用内置 MinIO 时改为 `minio`，在所选 `COMPOSE_PROFILES` 后追加 `,minio` 并填写 MinIO 端点、凭据和桶名。使用外部 S3 时改为 `s3`，填写 `S3_*` 参数。
+- **内置 Elasticsearch**　填写 `SEARCH_ES_PASSWORD`。使用默认镜像时，在启动整套服务前执行下面两条命令，等健康检查通过。
+
+```bash
+sudo install -d -m 0750 -o 1000 -g 0 ./volumes/elasticsearch-data &&
+docker compose -f compose.yaml up -d --wait elasticsearch
+```
 
 ### 内置服务的服务器配置
 
@@ -68,46 +99,44 @@ sudo install -d -m 0750 -o 1000 -g 0 ./volumes/elasticsearch-data
 
 使用内置 MinIO 时，内存额外预留 >= 2 GiB。
 
-## 从 v0.1.1 升级
-1. 停止服务并进行数据和配置备份。
-```
-cd deploy
-docker compose down
+## 从 v0.2.0 升级
 
-## 备份
-tar -czvf volumes-backup.tar.gz volumes/  
-cp .env .env.bak
-```
+### 1. 停机备份
 
-2. 复制新版 `deploy`文件，编辑新版 `.env`，保留原业务库和对象存储配置。涉及配置参数如下
-```
-DB_TYPE=paradedb
-SEARCH_BACKEND=postgres
-FOLIO_STORAGE_BACKEND=minio
-COMPOSE_PROFILES=paradedb,minio
-PG_HOST=<对应原参数DB_HOST>
-PG_PORT=<对应原参数DB_PORT>
-PG_USER=<对应原参数DB_USER>
-PG_PASSWORD=<对应原参数DB_PASSWORD>
-PG_NAME=<对应原参数DB_NAME>
-PG_SSLMODE=<对应原参数DB_SSLMODE>
-MINIO_ENDPOINT=<保留原参数>
-MINIO_ROOT_USER=<保留原参数>
-MINIO_ROOT_PASSWORD=<保留原参数>
-MINIO_BUCKET_NAME=<保留原参数>
-FOLIO_BACKEND_IMAGE=ghcr.io/botuui/folio-api:v0.2.0-release
-FOLIO_WEB_IMAGE=ghcr.io/botuui/folio-web:v0.2.0-release
-SYSTEM_AES_KEY=<保留原参数>
-FOLIO_INITIAL_PASSWORD=<保留原参数>
+在原 `deploy` 目录执行。以下命令适用于数据保存在 `volumes/` 的内置服务。外部数据库、检索服务和对象存储请另行备份。
+
+```bash
+umask 077
+backup="../folio-backup-$(date +%Y%m%d-%H%M%S)"
+mkdir "$backup" &&
+cp .env compose.yaml "$backup/" &&
+cp -r gateway "$backup/" &&
+docker compose -f compose.yaml down &&
+sudo tar -czf "$backup/volumes.tar.gz" volumes/
 ```
 
-3. 在维护窗口执行下列命令。升级后的后端会执行数据库迁移；ParadeDB 会基于存量片段更新同库索引。升级完成后，使用原账号登录，检查已有文档的预览、下载和检索，并上传一份测试文档确认解析和索引。
+确认备份成功后再继续。保留原部署目录、Compose 项目名、`volumes/` 和 `.env`。
+
+### 2. 更新镜像和网关
+
+用新版 `compose.yaml`、`gateway/nginx.conf` 和 `.env.example` 替换对应文件。在原 `.env` 中将两个 Folio 镜像标签改为 `v0.2.1-release`，沿用原数据库、检索、存储配置及 `SYSTEM_AES_KEY`。[镜像地址](#2-选择镜像)
+
+仅当使用默认本地存储目录，且旧文件或工作区子目录归 UID `65532` 所有时，执行以下命令迁移到 UID `1000`。使用 MinIO 或 S3 可跳过。
+
+```bash
+sudo chown -hR -P --from=65532 1000:1000 -- ./volumes/local-file-system
+```
+
+### 3. 启动并验证
 
 ```bash
 docker compose -f compose.yaml config --quiet &&
 docker compose -f compose.yaml pull &&
-docker compose -f compose.yaml up -d --no-build --remove-orphans &&
+docker compose -f compose.yaml up -d --no-build &&
 docker compose -f compose.yaml exec -T gateway nginx -t &&
-docker compose -f compose.yaml exec -T gateway nginx -s reload &&
 docker compose -f compose.yaml ps
 ```
+
+后端启动时自动迁移数据库。沿用 v0.2.0 的检索后端时，无需手动重建索引或批量重新解析文档。
+
+用原账号登录，检查旧文档的预览和检索，再上传一份新文档确认解析正常。使用桌面端的团队可继续验证[浏览器授权](#连接-windows-桌面端)，将一份本地文档分享给同事。分享者可在 Web「桌面端共享」中查看快照，接收人可在「收到的文档」中打开文档。

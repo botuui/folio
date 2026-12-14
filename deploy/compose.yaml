@@ -166,7 +166,11 @@ services:
     restart: unless-stopped
 
   api:
-    image: &backend-image "${FOLIO_BACKEND_IMAGE:?set FOLIO_BACKEND_IMAGE in .env}"
+    image: &backend-image "${FOLIO_BACKEND_IMAGE:-folio-api:v0.2.1}"
+    build:
+      context: ../backend
+      additional_contexts:
+        reader-src: ../packages/reader-engine
     environment:
       <<: *app-env
       HTTP_ADDR: 0.0.0.0:8080
@@ -202,7 +206,10 @@ services:
     restart: unless-stopped
 
   web:
-    image: ${FOLIO_WEB_IMAGE:?set FOLIO_WEB_IMAGE in .env}
+    image: ${FOLIO_WEB_IMAGE:-folio-web:v0.2.1}
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
     restart: unless-stopped
 
   gateway:

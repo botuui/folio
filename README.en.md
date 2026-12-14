@@ -1,125 +1,115 @@
-<p align="center"><img src="user-manual/pics/folio-icon.png" width="150" alt="Folio logo"></p>
+<p align="center">
+  <img src="user-manual/pics/folio-icon.png" width="150" alt="Folio logo">
+</p>
+
 <h1 align="center">Folio</h1>
-<p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> · <strong>English</strong>
+</p>
+
 <p align="center">
   <a href="https://arxiv.org/abs/2610.22588"><img src="https://img.shields.io/badge/paper-arXiv%3A2610.22588-b31b1b" alt="SAG2 paper"></a>
-  <img src="https://img.shields.io/badge/version-v0.2.0-087f8c" alt="Version v0.2.0">
+  <img src="https://img.shields.io/badge/version-v0.2.1-087f8c" alt="Version v0.2.1">
   <img src="https://img.shields.io/badge/deployment-self--hosted-286782" alt="Self-hosted">
 </p>
-<p align="center"><strong>Build without vectors · Find answers across documents · Share one document at a time</strong></p>
-<p align="center">Make team documents searchable, ask questions with traceable answers, and write and share in one place.</p>
-<p align="center"><a href="#-quick-start">Quick start</a> · <a href="user-manual/功能模块.en.md">Features</a> · <a href="deploy/README.en.md">Deployment</a></p>
 
-### 🔎 Lightweight indexing, evidence for complex questions
+<p align="center"><strong>Index without embeddings · Find answers across documents · Control access to each document</strong></p>
 
-Folio uses the **SAG2** retrieval approach, organizing text with a full-text index and applying model scoring and additional searches at query time. Answers include citations to the source.
+<p align="center"><a href="https://github.com/botuui/folio/releases">Download the desktop app</a> · <a href="#desktop">Desktop quick start</a> · <a href="#cloud">Cloud collaboration</a> · <a href="deploy/README.en.md">Deployment guide</a></p>
 
-![Folio answer with source preview](user-manual/pics/23-问答图片与引用.png)
+![Folio desktop workspace with Chat, Search, and Library tabs and an @ picker for choosing sources](user-manual/pics/01-工作区首页.png)
 
-SAG2 research reports approximately 7,000× faster indexing and state-of-the-art results on three multi-hop retrieval benchmarks.
+## ✨ Key features
 
-> - On the same MuSiQue passages, SAG2 indexed in about 2.36 seconds versus 4.57 hours reported for SAG.
-> - On 1,000-question subsets of MuSiQue, 2WikiMultiHopQA, and HotpotQA, SAG2 achieved Recall@10 of **86.62%, 97.43%, and 99.00%**, exceeding SAG.
-> - See the [SAG2 paper](https://arxiv.org/abs/2610.22588) and [indexing experiment](https://www.zleap.com/en/blog/sag2-launch).
+### 🔎 Build a lightweight index and find evidence for complex questions
 
-### 🔐 Share one document at a time
+Folio uses **SAG2** to retrieve evidence across documents. Once a document is parsed, Folio builds a full-text index directly from the text. **Indexing needs no embedding model, no prebuilt knowledge graph, and zero model tokens.** Select a citation in any answer to check the original passage.
 
-Grant an individual document to project members or request to share it with another knowledge base for approval. Search, answers, and citations respect document access permissions.
+![An answer with an image from the source document and a side panel showing the citation and a link to the published version](user-manual/pics/02-问答与原文引用.png)
 
-![Document authorization](user-manual/pics/08-共享授权-文档分享到用户.png)
+The SAG2 team reported **roughly 7,000× faster indexing** than SAG and the highest Recall@10 on all three multi-hop retrieval benchmarks in the study.
 
-### ✍️ Write directly in your team knowledge base
+> - On the same MuSiQue passages, SAG2 took about 2.36 seconds to build the index, compared with 4.57 hours reported for SAG.
+> - On 1,000-question subsets of MuSiQue, 2WikiMultiHopQA, and HotpotQA, SAG2 achieved Recall@10 scores of **86.62%, 97.43%, and 99.00%**, respectively, outperforming SAG on all three.
+> - [SAG2 paper](https://arxiv.org/abs/2610.22588) · [Indexing experiment](https://www.zleap.com/en/blog/sag2-launch)
 
-The self-hosted Markdown editor supports automatic saving, images, tables, and source mode. Publish meeting notes, proposals, and ideas for authorized teammates to find.
+### 🔐 Share a single document and keep the rest private
 
-![Markdown editor](user-manual/pics/13-编辑器.png)
+Share a proposal with specific teammates or request approval to share it in another knowledge base. You don’t need to split up a knowledge base to share one file. Search results, answers, and citations all respect document permissions.
 
-## 📦 What's new in v0.2.0
+![Granting selected teammates access to a single document](user-manual/pics/03-单篇文档授权.png)
 
-### 1. Personal models and tools
+### ✍️ Write directly in your team’s knowledge base
 
-Members can configure their own model services, conversation settings, parsing engines, and MCP endpoints. Administrators can configure shared workspace resources and grant access to individual members. System One supports multiple connections and lets you choose a default.
+Capture meeting notes, draft proposals, and jot down ideas in Folio’s self-hosted Markdown editor. It runs in your browser and supports autosave, images, tables, and source mode. Once you publish, teammates with access can find the document in search.
 
-### 2. Side-by-side image and OCR preview
+![The Markdown editor with a document outline, image and table tools, and an option to publish a new version](user-manual/pics/04-在线编辑器.png)
 
-Compare the original image with its recognized text. Zoom the image, resize the panes, render the text as Markdown, or copy it.
+### 📂 Turn a folder into a personal knowledge base
 
-### 3. More deployment options
+**Build a knowledge base and ask questions without signing in.** Choose a folder and Folio indexes it on your computer without uploading it to your team workspace. Set up an answer model to start asking questions about them.
 
-Use ParadeDB for both the database and search, or pair PostgreSQL or MySQL with Elasticsearch. Store files locally, in MinIO, or in S3.
+![Creating a local knowledge base by selecting an existing folder, choosing parsing options, and clicking Add folder](user-manual/pics/05-本地知识库问答.png)
+
+### ☁️ Ask once, search local and cloud documents together
+
+Sign in to your team workspace to **search local and cloud sources with one question**. Type `@` to select local knowledge bases, cloud knowledge bases, and documents shared with you. Narrow the search by tag or document.
+
+![The search scope includes 187 documents across a local knowledge base, a cloud knowledge base, and documents shared with the user](user-manual/pics/06-本地与云端混合问答.png)
+
+## 📦 What’s new in v0.2.1
+
+- **Folio for desktop** lets you index, search, and ask questions about local folders without signing in. Sign in to collaborate with your team and search local and cloud sources together.
+- **Document graphs and multi-hop retrieval** let you explore connections between documents and follow them to find additional evidence.
 
 ## 🚀 Quick start
 
-### 1. Sign in
+### Desktop
 
-On first launch of an empty workspace, enter workspace and administrator details, then select **Create workspace**. You can show or hide the passwords as needed.
+The desktop app currently supports Windows only. Download the installer from [GitHub Releases](https://github.com/botuui/folio/releases), install Folio, and select **Continue without signing in**.
 
-![Initialize workspace](user-manual/pics/24-首次初始化.png)
+1. **Index a local folder.** Open **Library → New knowledge base → Choose existing folder**. Select a folder and your parsing options, then click **Add folder**. You can search the files once parsing finishes.
+2. **Ask about your documents.** Add a model under **Settings → Answer model settings**. Return to **Chat**, type `@`, and select your local knowledge base. Try asking “What delivery dates did we agree on in last week’s meeting?” Select a citation to check the original notes.
+3. **Compare the notes with a cloud document.** Click your avatar in the lower left, choose **Sign in to Folio**, enter your workspace URL, and [authorize the app in your browser](deploy/README.en.md#connect-the-desktop-app). Type `@`, select both knowledge bases, and click **Apply scope**. Ask “Do the delivery dates in the meeting notes match the project plan?”
+4. **Share the notes with a teammate.** Open the local document, click the share icon, select a teammate, and click **Confirm sharing**. Keep Folio running until the upload finishes. Your teammate can open the notes in **Received documents**. You can manage the shared snapshot under **Desktop shares** in the web app.
 
-After setup, sign in with your account. New members must change their initial password at first login.
+> Creating a local knowledge base does not automatically upload original files to your workspace. Remote parsing or image recognition services may receive files, pages, or images. Remote answer models receive your question and relevant excerpts. When you confirm sharing, the workspace receives the selected file, its parsed text, and its indexed passages. [Desktop privacy notice](PRIVACY.md#folio-desktop-privacy-notice)
 
-![Sign in](user-manual/pics/01-登录.png)
+### Cloud
 
-### 2. Explore the workspace
+If you’re self-hosting Folio for the first time, [deploy the services](deploy/README.en.md#first-time-deployment) and create a workspace and an administrator account. Administrators can add members and grant access to models and parsing engines under **User menu → Permissions**.
 
-Use the sidebar to open conversations, knowledge bases, and shared resources. The user menu provides personal and administrative settings.
+Sign in and open **Knowledge bases → New knowledge base**. Select **Add document** to [upload files or folders](user-manual/pics/09-上传文档.png) or create a document in your browser. Once you publish, choose what to share.
 
-![Workspace](user-manual/pics/02-工作区首.png)
+| What to share | How to grant access |
+| --- | --- |
+| One document | Open **Sharing → Grant access to users** on the document, select teammates, and save. They can open it under **Received documents**. |
+| An entire knowledge base | Open **Knowledge base settings → Edit sharing permissions**. Filter members by organization, review the list, and click **Save permissions**. Members can [search](user-manual/pics/10-知识检索.png) published documents and ask questions about them. |
 
-### 3. Create a knowledge base and add documents
+![A knowledge base owner filtering members by organization before saving permissions](user-manual/pics/07-知识库授权.png)
 
-1. Open **Knowledge base** and select **New knowledge base**.
-2. Open it and select **Add document → Upload documents**, then drag in or select files or folders. Choose **New document** to start writing.
-3. Check **Parsing progress** and review the content after parsing succeeds.
+**Sharing across knowledge bases requires approval from the receiving owner.**
 
-Scanned documents and images require a configured parsing engine. The effective per-file limit is set in quota management.
+1. **As the requester**, open **Sharing → Grant access to knowledge bases** on the document. Check a knowledge base to request sharing or uncheck it to request removal. Click **Save permissions**.
+2. **As the receiving owner**, open **User menu → Knowledge review**. Preview the document and approve or reject the request. You can find past decisions under **Review history**.
 
-![Knowledge base home](user-manual/pics/03-知识库首页.png)
+![A knowledge base owner reviewing an incoming document sharing request](user-manual/pics/08-知识审核.png)
 
-![Knowledge base](user-manual/pics/04-知识库详情.png)
-
-![Add documents](user-manual/pics/05-添加文档.png)
-
-![Parsing progress](user-manual/pics/06-解析进度.png)
-
-### 4. Search
-
-In **Conversation → Search**, enter keywords or a question, choose the scope and search mode, and open a result to view the source.
-
-![Search](user-manual/pics/07-知识检索.png)
-
-### 5. Ask questions
-
-In **Conversation → Q&A**, choose a scope and model, then ask a question and follow up as needed. Expand the retrieval details to see follow-up searches and new evidence. Select a citation to check the source.
-
-![Answer and citations](user-manual/pics/23-问答图片与引用.png)
-
-### 6. Share and collaborate
-
-Share a knowledge base in **Knowledge base settings** or an individual document through **Document authorization**. Sharing to another owner's knowledge base requires approval.
-
-![Knowledge base sharing](user-manual/pics/08-共享授权-知识库共享.png)
-
-![Document sharing with users](user-manual/pics/08-共享授权-文档分享到用户.png)
-
-![Sharing to another knowledge base](user-manual/pics/08-共享授权-文档分享到其他知识库.png)
-
-![Knowledge review](user-manual/pics/09-知识审核.png)
-
-## 🐳 Self-host
+## 🐳 Self-hosting
 
 ### Deployment requirements
 
-- Operating system: Linux
+- Linux
 - Docker Engine >= 24.0 (recommended)
 - Docker Compose >= 2.20
-- Recommended for the default setup: CPU >= 2 vCPU, memory >= 4 GiB, available SSD space >= 20 GiB
+- For the default setup, we recommend at least 2 vCPUs, 4 GiB of RAM, and 20 GiB of free SSD space.
 
 For other setups, see [server sizing for bundled services](deploy/README.en.md#server-sizing-for-bundled-services).
 
 ### 1. First-time deployment
 
-The release runs on Linux using prebuilt images. It defaults to ParadeDB and local file storage. Follow the deployment guide to prepare `.env`, set the initial credentials, and create the local storage directory before starting the services. [Deployment guide](deploy/README.en.md)
+Folio uses ParadeDB and local file storage by default. Follow the [first-time deployment guide](deploy/README.en.md#first-time-deployment) to prepare `.env`, set credentials, and create the storage directory. Then run these commands from the parent directory of `deploy`.
 
 ```bash
 cd deploy
@@ -128,20 +118,22 @@ docker compose -f compose.yaml pull &&
 docker compose -f compose.yaml up -d --no-build
 ```
 
-### 2. Upgrade from v0.1.1
+### 2. Upgrade from v0.2.0
 
-The new version changes how search indexes are built. The upgrade preserves existing data, but all files need to be parsed again. [Upgrade guide](deploy/README.en.md#upgrade-from-v011)
+Back up your database, files, and `.env` before updating the API, document worker, web app, and gateway configuration together. The backend migrates the database on startup. If you keep the same search backend, you can skip reprocessing existing documents. See the [upgrade guide](deploy/README.en.md#upgrade-from-v020).
 
 ## 🤝 Contributions and feedback
 
-Please submit issues, feedback, and feature suggestions through GitHub Issues. Include the steps to reproduce, expected behavior, and actual results where possible. Check screenshots and logs before sharing.
+Use [GitHub Issues](https://github.com/botuui/folio/issues) to report bugs, share feedback, or suggest features. For bug reports, include the steps to reproduce, what you expected, and what happened. Check screenshots and logs for sensitive information before posting.
 
-This project does not currently accept pull requests.
+We don’t currently accept pull requests. Thank you for understanding.
 
 ## 📄 License
 
-Folio images are available for personal or organizational non-commercial self-hosting. Commercial use requires prior separate authorization. See the [Folio software license](LICENSE.md); third-party components follow their respective licenses.
+Individuals and organizations may use the Folio desktop app and self-hosted container images for non-commercial purposes. Commercial use requires prior written authorization from the Folio project.
 
-## 🙏 Acknowledgements
+[Software license](LICENSE.md#folio-software-license) · [Desktop privacy notice](PRIVACY.md#folio-desktop-privacy-notice) · [Desktop third-party notices](THIRD-PARTY-NOTICES.txt)
 
-Thanks to the SAG2 team for the paper and algorithm that informed Folio retrieval. [SAG2 paper](https://arxiv.org/abs/2610.22588)
+## 🙏 Acknowledgments
+
+We thank the SAG2 team for the [paper](https://arxiv.org/abs/2610.22588) and algorithm that helped shape Folio’s retrieval design.
