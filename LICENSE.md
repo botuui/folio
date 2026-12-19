@@ -1,9 +1,8 @@
 # 拾笺 Folio 软件使用许可
 
-
 ## 一、适用范围
 
-本许可适用于 Folio 项目方正式发布的自有软件，包括 Windows 桌面客户端及安装程序、Web 端、服务端和容器镜像。Folio 项目方保留自有软件的著作权和其他未明确授予的权利。
+本许可适用于 Folio 项目方正式发布的自有软件，包括桌面客户端及安装程序、Web 端、服务端和容器镜像。Folio 项目方保留自有软件的著作权和其他未明确授予的权利。
 
 ## 二、非商业使用与商业授权
 
@@ -25,13 +24,11 @@
 
 请妥善备份重要资料并核对模型输出。在适用法律允许的范围内，软件按现状提供，项目方不保证持续可用或输出准确。使用者违反本许可时，项目方可终止其对自有软件的使用许可。终止后请停止使用并删除自有软件副本，可保留自己的资料。适用法律规定不得排除或限制的责任仍然适用。
 
-
 # Folio Software License
-
 
 ## 1. Scope
 
-This license covers proprietary software officially distributed by the Folio project, including the Windows desktop app and installer, web app, server, and container images. The project retains copyright and all rights in its proprietary software that it has not expressly granted.
+This license covers proprietary software officially distributed by the Folio project, including the desktop app and installer, web app, server, and container images. The project retains copyright and all rights in its proprietary software that it has not expressly granted.
 
 ## 2. Non-commercial use and commercial authorization
 

@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2610.22588"><img src="https://img.shields.io/badge/paper-arXiv%3A2610.22588-b31b1b" alt="SAG2 paper"></a>
-  <img src="https://img.shields.io/badge/version-v0.2.1-087f8c" alt="Version v0.2.1">
+  <img src="https://img.shields.io/badge/version-v0.2.2-087f8c" alt="Version v0.2.2">
   <img src="https://img.shields.io/badge/deployment-self--hosted-286782" alt="Self-hosted">
 </p>
 
@@ -18,7 +18,7 @@
 
 <p align="center"><a href="https://github.com/botuui/folio/releases">Download the desktop app</a> · <a href="#desktop">Desktop quick start</a> · <a href="#cloud">Cloud collaboration</a> · <a href="deploy/README.en.md">Deployment guide</a></p>
 
-![Folio desktop workspace with Chat, Search, and Library tabs and an @ picker for choosing sources](user-manual/pics/01-工作区首页.png)
+![Folio desktop workspace with Chat, Search, and Sources tabs and an @ picker for choosing sources](user-manual/pics/01-工作区首页.png)
 
 ## ✨ Key features
 
@@ -58,19 +58,25 @@ Sign in to your team workspace to **search local and cloud sources with one ques
 
 ![The search scope includes 187 documents across a local knowledge base, a cloud knowledge base, and documents shared with the user](user-manual/pics/06-本地与云端混合问答.png)
 
-## 📦 What’s new in v0.2.1
+## 📦 What’s new in v0.2.2
 
-- **Folio for desktop** lets you index, search, and ask questions about local folders without signing in. Sign in to collaborate with your team and search local and cloud sources together.
-- **Document graphs and multi-hop retrieval** let you explore connections between documents and follow them to find additional evidence.
+- **Separate document and OCR engines.** On the web and desktop, choose how to process scans and illustrations. Document engines send entire scanned PDFs and image-only presentations to MinerU or DeepSeek OCR. OCR engines use a vision model or DeepSeek OCR to process individual pages and images.
+- **DeepSeek OCR support.** Open **Parsers → Add parser**, select the engine type and provider, then choose **Text recognition** or **Rich layout recognition**. Try a sample file and adjust the timeout and concurrency under **Advanced settings**.
+- **Review one image at a time.** In the web app, zoom in on an image in the parsed draft and click **Recognize image** to retry just that image. On desktop, use **Update share** to sync corrections even if the original file hasn’t changed.
+- **Strict mode for Q&A.** Turn on **Strict** to limit answers to your selected sources. Folio presents conflicting evidence side by side and flags gaps in the available information.
+- **Improved multi-hop search in the cloud.** When quick search reaches its result limit, Folio can still include related documents while keeping the highest-ranked direct matches.
+- **Simplified Chinese, Traditional Chinese, and English.** Both apps default to Simplified Chinese. You can choose a different language for each.
+  - **Web** — Open **System settings → General → Display language** (系统设置 → 常规 → 界面语言). Your browser remembers the choice separately for each workspace and account.
+  - **Desktop** — Open **Settings → General → Display language** (设置 → 常规 → 界面语言). Choose **English** and click **Save and close** (保存并关闭). Folio saves the preference on this computer.
 
 ## 🚀 Quick start
 
 ### Desktop
 
-The desktop app currently supports Windows only. Download the installer from [GitHub Releases](https://github.com/botuui/folio/releases), install Folio, and select **Continue without signing in**.
+The desktop app currently supports Windows only. Download the installer from [GitHub Releases](https://github.com/botuui/folio/releases), install Folio, and select **Continue offline** (免登录进入).
 
-1. **Index a local folder.** Open **Library → New knowledge base → Choose existing folder**. Select a folder and your parsing options, then click **Add folder**. You can search the files once parsing finishes.
-2. **Ask about your documents.** Add a model under **Settings → Answer model settings**. Return to **Chat**, type `@`, and select your local knowledge base. Try asking “What delivery dates did we agree on in last week’s meeting?” Select a citation to check the original notes.
+1. **Index a local folder.** Open **Sources → New knowledge base → Choose existing folder**. Select a folder and your parsing options, then click **Add folder**. You can search the files once parsing finishes.
+2. **Ask about your documents.** Add a model under **Settings → Answer models**. Return to **Chat**, type `@`, and select your local knowledge base. Try asking “What delivery dates did we agree on in last week’s meeting?” Select a citation to check the original notes.
 3. **Compare the notes with a cloud document.** Click your avatar in the lower left, choose **Sign in to Folio**, enter your workspace URL, and [authorize the app in your browser](deploy/README.en.md#connect-the-desktop-app). Type `@`, select both knowledge bases, and click **Apply scope**. Ask “Do the delivery dates in the meeting notes match the project plan?”
 4. **Share the notes with a teammate.** Open the local document, click the share icon, select a teammate, and click **Confirm sharing**. Keep Folio running until the upload finishes. Your teammate can open the notes in **Received documents**. You can manage the shared snapshot under **Desktop shares** in the web app.
 
@@ -84,15 +90,15 @@ Sign in and open **Knowledge bases → New knowledge base**. Select **Add docume
 
 | What to share | How to grant access |
 | --- | --- |
-| One document | Open **Sharing → Grant access to users** on the document, select teammates, and save. They can open it under **Received documents**. |
-| An entire knowledge base | Open **Knowledge base settings → Edit sharing permissions**. Filter members by organization, review the list, and click **Save permissions**. Members can [search](user-manual/pics/10-知识检索.png) published documents and ask questions about them. |
+| One document | Open **Sharing permissions → Users** on the document, select teammates, and click **Save access**. They can open it under **Received documents**. |
+| An entire knowledge base | Open **Knowledge base settings → Edit sharing permissions**. Filter members by organization, review the list, and click **Save access**. Members can [search](user-manual/pics/10-知识检索.png) published documents and ask questions about them. |
 
 ![A knowledge base owner filtering members by organization before saving permissions](user-manual/pics/07-知识库授权.png)
 
 **Sharing across knowledge bases requires approval from the receiving owner.**
 
-1. **As the requester**, open **Sharing → Grant access to knowledge bases** on the document. Check a knowledge base to request sharing or uncheck it to request removal. Click **Save permissions**.
-2. **As the receiving owner**, open **User menu → Knowledge review**. Preview the document and approve or reject the request. You can find past decisions under **Review history**.
+1. **As the requester**, open **Sharing permissions → Knowledge bases** on the document. Check a knowledge base to request sharing or uncheck it to request removal. Click **Save access**.
+2. **As the receiving owner**, open **User menu → Knowledge reviews**. Preview the document and approve or reject the request. You can find past decisions under **Review history**.
 
 ![A knowledge base owner reviewing an incoming document sharing request](user-manual/pics/08-知识审核.png)
 
@@ -118,9 +124,9 @@ docker compose -f compose.yaml pull &&
 docker compose -f compose.yaml up -d --no-build
 ```
 
-### 2. Upgrade from v0.2.0
+### 2. Upgrade from v0.2.1
 
-Back up your database, files, and `.env` before updating the API, document worker, web app, and gateway configuration together. The backend migrates the database on startup. If you keep the same search backend, you can skip reprocessing existing documents. See the [upgrade guide](deploy/README.en.md#upgrade-from-v020).
+Back up your data and configuration, then follow the [upgrade guide](deploy/README.en.md#upgrade-from-v021) to update the deployment files and images. If you keep the same search backend, you can skip reprocessing existing documents. To update the desktop app, [download and install the new version](https://github.com/botuui/folio/releases) separately.
 
 ## 🤝 Contributions and feedback
 

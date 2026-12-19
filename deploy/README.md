@@ -1,6 +1,6 @@
-# 自托管拾笺 Folio v0.2.1
+# 自托管拾笺 Folio v0.2.2
 
-**简体中文** · [English](README.en.md) · [首页](../README.md) · [从 v0.2.0 升级](#从-v020-升级)
+**简体中文** · [English](README.en.md) · [首页](../README.md) · [从 v0.2.1 升级](#从-v021-升级)
 
 仅在 Windows 上使用本地知识库时，安装桌面端即可。需要团队共享、云端检索或浏览器授权时，按下面的步骤部署 Folio 服务。
 
@@ -28,15 +28,15 @@ test -e .env || install -m 600 .env.example .env
 API 和文档 Worker 共用后端镜像。默认使用 GHCR。
 
 ```dotenv
-FOLIO_BACKEND_IMAGE=ghcr.io/botuui/folio-api:v0.2.1-release
-FOLIO_WEB_IMAGE=ghcr.io/botuui/folio-web:v0.2.1-release
+FOLIO_BACKEND_IMAGE=ghcr.io/botuui/folio-api:v0.2.2-release
+FOLIO_WEB_IMAGE=ghcr.io/botuui/folio-web:v0.2.2-release
 ```
 
 使用腾讯云时，将两行一起替换为：
 
 ```dotenv
-FOLIO_BACKEND_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-api:v0.2.1-release
-FOLIO_WEB_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-web:v0.2.1-release
+FOLIO_BACKEND_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-api:v0.2.2-release
+FOLIO_WEB_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-web:v0.2.2-release
 ```
 
 ### 3. 启动服务
@@ -99,7 +99,7 @@ docker compose -f compose.yaml up -d --wait elasticsearch
 
 使用内置 MinIO 时，内存额外预留 >= 2 GiB。
 
-## 从 v0.2.0 升级
+## 从 v0.2.1 升级
 
 ### 1. 停机备份
 
@@ -117,15 +117,11 @@ sudo tar -czf "$backup/volumes.tar.gz" volumes/
 
 确认备份成功后再继续。保留原部署目录、Compose 项目名、`volumes/` 和 `.env`。
 
-### 2. 更新镜像和网关
+### 2. 更新部署文件和镜像
 
-用新版 `compose.yaml`、`gateway/nginx.conf` 和 `.env.example` 替换对应文件。在原 `.env` 中将两个 Folio 镜像标签改为 `v0.2.1-release`，沿用原数据库、检索、存储配置及 `SYSTEM_AES_KEY`。[镜像地址](#2-选择镜像)
+用 v0.2.2 的 `compose.yaml` 和 `.env.example` 替换同名文件。保留原有的 `.env` 和网关配置。发布版 Compose 直接拉取镜像，无需源码。
 
-仅当使用默认本地存储目录，且旧文件或工作区子目录归 UID `65532` 所有时，执行以下命令迁移到 UID `1000`。使用 MinIO 或 S3 可跳过。
-
-```bash
-sudo chown -hR -P --from=65532 1000:1000 -- ./volumes/local-file-system
-```
+在原 `.env` 中，将 `FOLIO_BACKEND_IMAGE` 和 `FOLIO_WEB_IMAGE` 的标签都改为 `v0.2.2-release`。[查看完整镜像地址](#2-选择镜像)。沿用原数据库、检索、存储配置和 `SYSTEM_AES_KEY`。
 
 ### 3. 启动并验证
 
@@ -137,6 +133,10 @@ docker compose -f compose.yaml exec -T gateway nginx -t &&
 docker compose -f compose.yaml ps
 ```
 
-后端启动时自动迁移数据库。沿用 v0.2.0 的检索后端时，无需手动重建索引或批量重新解析文档。
+后端启动时自动迁移数据库。沿用 v0.2.1 的检索后端时，无需手动重建索引或批量重新解析文档。
 
-用原账号登录，检查旧文档的预览和检索，再上传一份新文档确认解析正常。使用桌面端的团队可继续验证[浏览器授权](#连接-windows-桌面端)，将一份本地文档分享给同事。分享者可在 Web「桌面端共享」中查看快照，接收人可在「收到的文档」中打开文档。
+**已有 MinerU 配置**若标有「旧版逐页识别」，升级后仍按页处理。编辑时勾选确认并保存后，纯扫描 PDF 和图片型 PPT 会整份发送给该服务。若只打算发送单页或图片，请使用 OCR 引擎。
+
+用原账号登录，检查已有文档的预览和检索，再上传一份新文档确认解析正常。在「系统设置 → 常规 → 界面语言」切换语言，刷新页面，确认当前浏览器记住了你的选择。
+
+桌面端需单独[下载安装新版](https://github.com/botuui/folio/releases)。在「设置 → 常规 → 界面语言」选择语言，点击「保存并关闭」。桌面端和 Web 的语言设置相互独立。

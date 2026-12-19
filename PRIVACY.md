@@ -1,9 +1,8 @@
 # 拾笺 Folio 桌面端隐私说明
 
-
 ## 本机资料
 
-免登录即可建立本地知识库。文件索引、应用设置和本地对话保存在这台电脑上，解析稿的位置由设置决定。检索历史保存在本机 WebView2 中。桌面端使用 Windows DPAPI 保护本机保存的模型密钥。请限制他人对本机账号的访问。
+免登录即可建立本地知识库。文件索引、应用设置和本地对话保存在这台电脑上，解析稿的位置由设置决定。检索历史保存在本机 WebView 中。登录凭据和模型密钥在 Windows 上由 DPAPI 保护。macOS 和 Linux 使用 AES-256-GCM 加密，主密钥分别保存在系统钥匙串和 Secret Service 中。请限制他人对本机账号的访问。
 
 ## 模型和解析服务
 
@@ -17,13 +16,11 @@
 
 在「设置 → 数据与隐私」可清空本机对话和检索记录。云端记录和原件需分别管理。需要处理服务器上的数据时，请联系该工作区管理员。项目联系方式见 https://github.com/botuui/folio。
 
-
 # Folio Desktop Privacy Notice
-
 
 ## Local data
 
-You can create a local knowledge base without signing in. File indexes, settings, and local conversations are stored on this computer. Your settings determine where parsed documents are saved. WebView2 stores search history locally. The app protects locally saved model keys with Windows DPAPI. Limit access to your Windows account.
+You can create a local knowledge base without signing in. File indexes, settings, and local conversations are stored on this computer. Your settings determine where parsed documents are saved. The local WebView stores search history. Windows protects login credentials and model keys with DPAPI. On macOS and Linux, Folio encrypts them with AES-256-GCM and stores the master key in Keychain or Secret Service, respectively. Limit access to your system account.
 
 ## Models and parsing services
 

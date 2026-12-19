@@ -1,6 +1,6 @@
-# Self-host Folio v0.2.1
+# Self-host Folio v0.2.2
 
-[简体中文](README.md) · **English** · [Home](../README.en.md) · [Upgrade from v0.2.0](#upgrade-from-v020)
+[简体中文](README.md) · **English** · [Home](../README.en.md) · [Upgrade from v0.2.1](#upgrade-from-v021)
 
 If you only use local knowledge bases on Windows, installing the [desktop app](../README.en.md#desktop) is enough. Deploy the Folio services below to enable team sharing, cloud search, and browser sign-in for the desktop app.
 
@@ -30,15 +30,15 @@ For a new deployment, run `openssl rand -hex 16` and use the output as `SYSTEM_A
 The API and document worker share the same backend image. By default, Folio pulls both images from GitHub Container Registry (GHCR).
 
 ```dotenv
-FOLIO_BACKEND_IMAGE=ghcr.io/botuui/folio-api:v0.2.1-release
-FOLIO_WEB_IMAGE=ghcr.io/botuui/folio-web:v0.2.1-release
+FOLIO_BACKEND_IMAGE=ghcr.io/botuui/folio-api:v0.2.2-release
+FOLIO_WEB_IMAGE=ghcr.io/botuui/folio-web:v0.2.2-release
 ```
 
 To use Tencent Cloud Container Registry, replace both lines in `.env` with the following values.
 
 ```dotenv
-FOLIO_BACKEND_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-api:v0.2.1-release
-FOLIO_WEB_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-web:v0.2.1-release
+FOLIO_BACKEND_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-api:v0.2.2-release
+FOLIO_WEB_IMAGE=ccr.ccs.tencentyun.com/botuui/folio-web:v0.2.2-release
 ```
 
 ### 3. Start the services
@@ -65,8 +65,8 @@ Open `http://<server-address>:8088/` to create the workspace and the first syste
 ## Connect the desktop app
 
 1. On the welcome screen, enter the base URL of the Folio web app (for example, `https://folio.example.com`) and a device name. If you’re already using Folio without signing in, click your avatar in the lower left and select **Sign in to Folio**.
-2. Click **Sign in with browser**. In the browser on the same computer, verify the workspace and account, then click **Authorize and return to the desktop app**.
-3. Back in the desktop app, open **Library** and check that you can see the cloud knowledge bases you have access to. Select both local and cloud knowledge bases to search them together.
+2. Click **Sign in with browser**. In the browser on the same computer, verify the workspace and account, then click **Authorize and return to desktop**.
+3. Back in the desktop app, open **Sources** and check that you can see the cloud knowledge bases you have access to. Select both local and cloud knowledge bases to search them together.
 
 Enter only the base URL. Omit `/api/v1` and `/desktop/connect`. The authorization callback uses a temporary port on `127.0.0.1` on the desktop computer. You don’t need to open an additional port on the server.
 
@@ -103,7 +103,7 @@ We recommend the following resources for a small trial.
 
 Reserve at least 2 GiB of additional RAM if you use bundled MinIO.
 
-## Upgrade from v0.2.0
+## Upgrade from v0.2.1
 
 ### 1. Stop the services and back up your data
 
@@ -121,15 +121,11 @@ sudo tar -czf "$backup/volumes.tar.gz" volumes/
 
 Verify the backup before continuing. Keep the existing deployment directory, Compose project name, `volumes/` directory, and `.env` file.
 
-### 2. Update the images and gateway
+### 2. Update the deployment files and images
 
-Replace `compose.yaml`, `gateway/nginx.conf`, and `.env.example` with the files from v0.2.1. In your existing `.env`, [update both Folio image tags](#2-choose-the-images) to `v0.2.1-release`. Keep your database, search, and storage settings, including the original `SYSTEM_AES_KEY`.
+Replace `compose.yaml` and `.env.example` with the files from v0.2.2. Keep your existing `.env` and gateway configuration. The release Compose file uses prebuilt images and requires no source code.
 
-Run the following command **only if** you use the default local storage directory and UID `65532` owns existing files or workspace subdirectories there. It transfers ownership of those entries to UID `1000`. Skip this step for MinIO or S3.
-
-```bash
-sudo chown -hR -P --from=65532 1000:1000 -- ./volumes/local-file-system
-```
+In your existing `.env`, set the tags for both `FOLIO_BACKEND_IMAGE` and `FOLIO_WEB_IMAGE` to `v0.2.2-release`. See [the full image references](#2-choose-the-images). Keep your database, search, and storage settings and the original `SYSTEM_AES_KEY`.
 
 ### 3. Start and verify the services
 
@@ -141,6 +137,10 @@ docker compose -f compose.yaml exec -T gateway nginx -t &&
 docker compose -f compose.yaml ps
 ```
 
-The backend migrates the database at startup. If you keep the same search backend you used in v0.2.0, you don’t need to rebuild the index manually or reparse existing documents.
+The backend migrates the database at startup. If you keep the same search backend you used in v0.2.1, you don’t need to rebuild the index manually or reparse existing documents.
 
-Sign in with an existing account and check that you can preview and search older documents. Upload a new document to verify that parsing works. If your team uses the desktop app, [test browser sign-in](#connect-the-desktop-app) and share a local document with a teammate. In the web app, the sender can view the snapshot under **Desktop shares** and the recipient can open it under **Received documents**.
+**Existing MinerU configurations** marked **Legacy page-by-page recognition** keep processing individual pages after the upgrade. If you confirm the change and save the configuration, Folio will send entire image-only PDFs and presentations to that service. Choose an OCR engine to send only individual pages or images.
+
+Sign in with an existing account and check that you can preview and search existing documents. Upload a new document to verify that parsing works. Choose a language under **System settings → General → Display language** (系统设置 → 常规 → 界面语言). Refresh the page to confirm that your browser remembers your choice.
+
+[Download and install the desktop update](https://github.com/botuui/folio/releases) separately. Open **Settings → General → Display language** (设置 → 常规 → 界面语言), select a language, and click **Save and close** (保存并关闭). The web and desktop apps keep separate language preferences.
